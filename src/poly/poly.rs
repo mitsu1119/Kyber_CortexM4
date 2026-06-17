@@ -1,11 +1,85 @@
 // poly.rs
 
+use core::marker::PhantomData;
+use core::ops::{Add, AddAssign, Sub, SubAssign};
+
 pub enum Normal {}
 pub enum Ntt {}
 pub const N: usize = 256;
 pub const Q: i16 = 3329;
+pub type Coeffs = [i16; N];
 
 pub struct Poly<Domain> {
-    coeffs: [i16; N],
-    _domain: core::marker::PhantomData<Domain>,
+    coeffs: Coeffs,
+    _domain: PhantomData<Domain>,
+}
+
+impl<Domain> Poly<Domain> {
+    pub const fn zero() -> Self {
+        Self {
+            coeffs: [0; N],
+            _domain: PhantomData,
+        }
+    }
+
+    /// This does not reduce coefficients modulo q.
+    pub const fn from_coeffs(coeffs: Coeffs) -> Self {
+        Self {
+            coeffs,
+            _domain: PhantomData,
+        }
+    }
+    #[inline]
+    pub const fn coeffs(&self) -> &Coeffs {
+        &self.coeffs
+    }
+
+    /*
+     * Operators
+     */
+    // lazy addition (not normalize mod q)
+    #[inline]
+    fn _add(&mut self, rhs: &Self) {
+        for i in 0..N {
+            self.coeffs[i] = self.coeffs[i].wrapping_add(rhs.coeffs[i]);
+        }
+    }
+
+    // lazy subtraction (not normalize mod q)
+    #[inline]
+    fn _sub(&mut self, rhs: &Self) {
+        for i in 0..N {
+            self.coeffs[i] = self.coeffs[i].wrapping_sub(rhs.coeffs[i]);
+        }
+    }
+}
+
+impl<Domain> AddAssign<&Poly<Domain>> for Poly<Domain> {
+    fn add_assign(&mut self, rhs: &Self) {
+        self._add(&rhs);
+    }
+}
+
+impl<Domain> Add<&Poly<Domain>> for Poly<Domain> {
+    type Output = Poly<Domain>;
+    fn add(self, rhs: &Self) -> Self::Output {
+        let mut res = self;
+        res += rhs;
+        res
+    }
+}
+
+impl<Domain> SubAssign<&Poly<Domain>> for Poly<Domain> {
+    fn sub_assign(&mut self, rhs: &Self) {
+        self._sub(rhs);
+    }
+}
+
+impl<Domain> Sub<&Poly<Domain>> for Poly<Domain> {
+    type Output = Poly<Domain>;
+    fn sub(self, rhs: &Self) -> Self::Output {
+        let mut res = self;
+        res -= rhs;
+        res
+    }
 }
