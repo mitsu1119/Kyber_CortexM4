@@ -43,24 +43,24 @@ pub fn barrett_mul_q(x: i16, y: i16) -> i16 {
     r as i16
 }
 
+pub fn mod_q_centered(x: i32) -> i16 {
+    let q = Q as i32;
+    let mut r = x % q;
+    if r < 0 {
+        r += q;
+    }
+    assert!(0 <= r && r < q, "x: {}, r: {}", x, r);
+
+    if r > (q >> 1) {
+        (r - q) as i16
+    } else {
+        r as i16
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn mod_q_centered(x: i32) -> i16 {
-        let q = Q as i32;
-        let mut r = x % q;
-        if r < 0 {
-            r += q;
-        }
-        assert!(0 <= r && r < q, "x: {}, r: {}", x, r);
-
-        if r > (q >> 1) {
-            (r - q) as i16
-        } else {
-            r as i16
-        }
-    }
 
     #[test]
     fn test_barrett_reduce_q_all_i16_inputs() {
