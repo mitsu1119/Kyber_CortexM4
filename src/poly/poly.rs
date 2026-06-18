@@ -1,12 +1,12 @@
 // poly.rs
 
+use crate::poly::parameters::N;
+use crate::poly::util::barrett_reduce_q;
 use core::marker::PhantomData;
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
 pub enum Normal {}
 pub enum Ntt {}
-pub const N: usize = 256;
-pub const Q: i16 = 3329;
 pub type Coeffs = [i16; N];
 
 pub struct Poly<Domain> {
@@ -34,9 +34,15 @@ impl<Domain> Poly<Domain> {
         &self.coeffs
     }
 
-    /*
-     * Operators
-     */
+    /* Utils */
+    #[inline]
+    fn reduce(&mut self) {
+        for i in 0..N {
+            self.coeffs[i] = barrett_reduce_q(self.coeffs[i]);
+        }
+    }
+
+    /* Operators */
     // lazy addition (not normalize mod q)
     #[inline]
     fn _add(&mut self, rhs: &Self) {
@@ -56,7 +62,7 @@ impl<Domain> Poly<Domain> {
 
 impl<Domain> AddAssign<&Poly<Domain>> for Poly<Domain> {
     fn add_assign(&mut self, rhs: &Self) {
-        self._add(&rhs);
+        self._add(rhs);
     }
 }
 
